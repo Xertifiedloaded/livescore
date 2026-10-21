@@ -14,7 +14,7 @@
   "servers": [
     {
       "description": "SwaggerHub API Auto Mocking",
-      "url": ""
+      "url": "https://app.swaggerhub.com/apis/olaitan-752/livescore/1.0.0"
     },
     {
       "url": "https://api.sofascore.com/api/v1"
