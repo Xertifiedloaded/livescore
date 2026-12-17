@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  EDITOR
+  ADMIN
+}
+
+enum MatchStatus {
+  TBD
+  NS
+  LIVE
+  HT
+  FT
+  AET
+  PEN
+  PST
+  CANC
+  ABD
+  AWD
+  WO
+}
+
+model User {
+  id                  String         @id @default(auto()) @map("_id") @db.ObjectId
+  name                String
+  email               String         @unique
+  passwordHash        String?
+  avatar              String?
+  googleId            String?        @unique
+  role                UserRole       @default(USER)
+  isEmailVerified     Boolean        @default(false)
+  refreshTokenHash    String?
+  resetTokenHash      String?
+  resetTokenExpiresAt DateTime?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  favorites           FavoriteTeam[]
+}
+
+model FavoriteTeam {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  teamId    Int
+  teamName  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, teamId])
+}
+
+model Match {
+  id            String      @id @default(auto()) @map("_id") @db.ObjectId
+  providerId    Int         @unique
+  leagueId      Int
+  leagueName    String
+  country       String?
+  season        Int?
+  round         String?
+  homeTeamId    Int
+  homeTeam      String
+  homeLogo      String?
+  awayTeamId    Int
+  awayTeam      String
+  awayLogo      String?
+  homeGoals     Int?
+  awayGoals     Int?
+  elapsed       Int?
+  status        MatchStatus @default(NS)
+  kickoff       DateTime
+  venue         String?
+  referee       String?
+  raw           Json?
+  providerUpdatedAt DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([kickoff])
+  @@index([status, kickoff])
+  @@index([leagueId, kickoff])
+}
+
+model PasswordReset {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  email     String
+  tokenHash String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([email, expiresAt])
+}
